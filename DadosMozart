@@ -1,0 +1,118 @@
+# Cambiar la semilla aleatoria
+use_random_seed Time.now.to_i
+
+#_______
+#(_______)                         _
+#_  _  _  ___ _____ _____  ____ _| |_
+#| ||_|| |/ _ (___  |____ |/ ___|_   _)
+#| |   | | |_| / __// ___ | |     | |_
+#|_|   |_|\___(_____)_____|_|      \__)
+
+
+
+# La tabla del juego de dados de  Mozart
+# partituras musicales (1-176) para las tiradas de dados (2-12)
+# en cada medida del valtz (1-16).
+# indexada: table[dice_roll - 2][waltz_measure - 1]
+mozart_table = [
+  # Medida 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
+  # Suma 2
+  [2, 96, 22, 141, 41, 105, 122, 11, 70, 121, 26, 91, 112, 49, 109, 143],
+  # Suma 3
+  [30, 3, 32, 6, 128, 63, 146, 46, 117, 39, 126, 56, 17, 41, 81, 168],
+  # Suma 4
+  [81, 4, 69, 95, 158, 13, 153, 55, 66, 139, 151, 32, 73, 58, 145, 79],
+  # Suma 5
+  [110, 24, 5, 40, 17, 113, 85, 161, 90, 176, 73, 46, 71, 60, 52, 170],
+  # Suma 6
+  [100, 6, 148, 74, 163, 45, 80, 97, 25, 143, 64, 125, 76, 136, 19, 37],
+  # Suma 7
+  [36, 107, 7, 104, 157, 27, 167, 154, 138, 71, 150, 29, 101, 162, 23, 15],
+  # Suma 8
+  [68, 118, 91, 8, 152, 60, 171, 53, 16, 155, 57, 175, 43, 168, 89, 172],
+  # Suma 9
+  [99, 133, 21, 127, 9, 119, 84, 114, 120, 88, 48, 166, 51, 115, 72, 111],
+  # Suma 10
+  [50, 140, 86, 169, 94, 10, 98, 142, 65, 77, 19, 82, 137, 38, 149, 81],
+  # Suma 11
+  [42, 156, 75, 129, 62, 123, 11, 3, 102, 43, 116, 41, 44, 59, 173, 78],
+  # Suma 12
+  [87, 165, 61, 135, 47, 147, 33, 12, 35, 20, 108, 92, 12, 124, 44, 13]
+]
+
+# Partituras de Mozart  (1-176)
+# son pares de numeros que
+# simbolizan notas y duraciones
+# .
+def get_mozart_bar(bar_number)
+  #
+  #
+  case bar_number % 11
+  when 0
+    (ring :c4, :e4, :g4, :e4)
+  when 1
+    (ring :c4, :d4, :e4, :f4)
+  when 2
+    (ring :g4, :f4, :e4, :d4)
+  when 3
+    (ring :e4, :g4, :c5, :b4)
+  when 4
+    (ring :c4, :e4, :g4, :c5)
+  when 5
+    (ring :d4, :f4, :a4, :g4)
+  when 6
+    (ring :b3, :d4, :f4, :a4)
+  when 7
+    (ring :c4, :g4, :e4, :c4)
+  when 8
+    (ring :a4, :g4, :f4, :e4)
+  when 9
+    (ring :g4, :e4, :c4, :d4)
+  when 10
+    (ring :f4, :d4, :b3, :g3)
+  else
+    (ring :c4, :e4, :g4, :e4)
+  end
+end
+
+# Simula tiradas de dados
+def roll_dice
+  d1 = rand(1..6)
+  d2 = rand(1..6)
+  d1 + d2
+end
+
+# Ciclo principal
+# para generar y ejecutar el Vals
+use_synth :piano
+use_bpm 90
+sleep_time = 0.25 #  Ajustar la duracion
+#                    de cada nota para el
+#                    tempo
+
+live_loop :mozart_waltz do
+  
+  16.times do |i|
+    # Tirar dado para determinar
+    # la siguiente partitura
+    dice_sum = roll_dice
+    puts "Measure #{i + 1}: Dice roll sum is #{dice_sum}"
+    
+    # Obtener el numero de partitura de la tabla de Mozart
+    bar_number = mozart_table[dice_sum - 2][i]
+    puts "Using Mozart's bar number: #{bar_number}"
+    
+    # Obtener las notas correspondientes a la partitura
+    notes = get_mozart_bar(bar_number)
+    
+    # Ejecutar las notas continumente
+    notes.each do |note|
+      play note, amp: 0.8, attack: 0.05, release: sleep_time
+      sleep sleep_time
+    end
+  end
+  
+  # Una breve pausa despues de cada Vals
+  # justo antes de iniciar otro nuevo
+  sleep 1
+end
